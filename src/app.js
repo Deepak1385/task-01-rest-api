@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const userRoutes = require('./routes/userRoutes');
@@ -12,15 +13,15 @@ app.use(cors());
 // Parse incoming request JSON payloads
 app.use(express.json());
 
+// Serve static files from the public folder
+app.use(express.static(path.join(__dirname, '../public')));
+
 // Routes
 app.use('/api/users', userRoutes);
 
-// Root route handler for testing health check
+// Serve the frontend web dashboard on the root route
 app.get('/', (req, res) => {
-  res.status(200).json({
-    status: 'success',
-    message: 'Welcome to the Basic User CRUD API'
-  });
+  res.sendFile(path.join(__dirname, '../public/index.html'));
 });
 
 // Fallback for 404 - Not Found for unhandled routes

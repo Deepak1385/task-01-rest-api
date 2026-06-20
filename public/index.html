@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management Dashboard | Premium API UI</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Glows -->
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <div class="app-container">
+    <!-- App Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fa-solid fa-users-gear"></i>
+        </div>
+        <div class="logo-text">
+          <h1>Prodigy<span>CRUD</span></h1>
+          <p>REST API In-Memory User Database</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <div class="user-stats">
+          <span class="stat-label">Total Users</span>
+          <span class="stat-count" id="user-count">0</span>
+        </div>
+        <button class="btn btn-primary" id="btn-add-user">
+          <i class="fa-solid fa-plus"></i> Add New User
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- Search & Filters -->
+      <section class="controls-section">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="search-input" placeholder="Search users by name or email...">
+        </div>
+        <div class="status-indicator">
+          <span class="pulse-dot"></span>
+          <span class="status-text">API Online: localhost:3000</span>
+        </div>
+      </section>
+
+      <!-- Users Grid / List -->
+      <section class="users-section">
+        <!-- Skeleton Loaders -->
+        <div class="skeleton-container" id="skeleton-loader">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="empty-state">
+          <div class="empty-icon">
+            <i class="fa-regular fa-folder-open"></i>
+          </div>
+          <h3>No Users Found</h3>
+          <p>Get started by creating a new user record in the in-memory database.</p>
+          <button class="btn btn-secondary" id="btn-empty-add">
+            <i class="fa-solid fa-plus"></i> Create First User
+          </button>
+        </div>
+
+        <!-- Users Grid -->
+        <div class="users-grid hidden" id="users-grid">
+          <!-- Dynamic cards go here -->
+        </div>
+      </section>
+    </main>
+
+    <!-- App Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 Prodigy REST API. Built with Node.js & Express.</p>
+      <div class="api-links">
+        <a href="/api/users" target="_blank"><i class="fa-solid fa-link"></i> Raw JSON Endpoint</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- User Modal (Add / Edit) -->
+  <div class="modal-overlay hidden" id="user-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Add New User</h2>
+        <button class="btn-close" id="btn-close-modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      
+      <form id="user-form" novalidate>
+        <input type="hidden" id="form-user-id">
+        
+        <div class="form-group">
+          <label for="form-name">Full Name</label>
+          <div class="input-wrapper">
+            <i class="fa-regular fa-user"></i>
+            <input type="text" id="form-name" placeholder="e.g. Jane Doe" required>
+          </div>
+          <div class="field-error" id="error-name"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="form-email">Email Address</label>
+          <div class="input-wrapper">
+            <i class="fa-regular fa-envelope"></i>
+            <input type="email" id="form-email" placeholder="e.g. jane.doe@example.com" required>
+          </div>
+          <div class="field-error" id="error-email"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="form-age">Age</label>
+          <div class="input-wrapper">
+            <i class="fa-regular fa-calendar"></i>
+            <input type="number" id="form-age" min="1" placeholder="e.g. 28" required>
+          </div>
+          <div class="field-error" id="error-age"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-form">
+            <span id="submit-text">Save User</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay hidden" id="delete-modal">
+    <div class="modal-card modal-confirm">
+      <div class="confirm-icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h2>Delete User</h2>
+      <p>Are you sure you want to delete <strong id="delete-username">this user</strong>? This action is permanent and cannot be undone.</p>
+      
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancel-delete">Cancel</button>
+        <button class="btn btn-danger" id="btn-confirm-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Core Scripts -->
+  <script src="script.js"></script>
+</body>
+</html>
